@@ -66,4 +66,17 @@
 
 ## Next milestone
 
-Milestone 7 has not yet been started.
+## Milestone 7 — Release candidate quality assurance
+
+**Date:** 2026-11-30
+
+- Added release regression coverage: a deterministic 500-turn board/session endurance simulation and safe ScoreSystem behaviour when browser storage is unavailable.
+- Fixed the main-menu best-score card to read and format the persisted best score instead of always showing a placeholder.
+- Fixed resize handling for tutorial, pause, and game-over overlays so the visual state is rebuilt with its input lock intact.
+- Audited production dependencies and bundle output: Phaser is the only runtime dependency; production JavaScript is approximately 1.3 MB / 365 kB gzip. The Vite chunk warning is documented rather than suppressed because code splitting is not justified for the current single-scene game.
+- Browser-tested desktop keyboard/mouse input, pause/resume, menu return, tutorial, persistence, swipe play, resize states, all requested mobile viewports, an actual game-over/results screen and Play Again reset, and 180-input animated endurance sequence with no console warnings or errors.
+- Added external-playtest build instructions, a release checklist, and a known-issues record.
+
+## Next milestone
+
+No next milestone has been started.

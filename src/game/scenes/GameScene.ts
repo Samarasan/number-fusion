@@ -10,6 +10,7 @@ import { createNeonButton } from '../../ui/NeonButton'
 import { BaseScene, COLORS } from './BaseScene'
 
 type BoardLayout = { left: number; top: number; size: number; cellSize: number; gap: number }
+type OverlayMode = 'pause' | 'tutorial' | 'game-over'
 const MOVE_DURATION = 150
 const SWIPE_DISTANCE = 36
 
@@ -27,6 +28,7 @@ export class GameScene extends BaseScene {
   private bestText?: Phaser.GameObjects.Text
   private streakText?: Phaser.GameObjects.Text
   private overlay?: Phaser.GameObjects.Container
+  private overlayMode?: OverlayMode
   private swipeStart?: Phaser.Math.Vector2
   private moveTimer?: Phaser.Time.TimerEvent
   private tutorialRequested = false
@@ -44,7 +46,7 @@ export class GameScene extends BaseScene {
     this.startNewGame()
     this.bindInput()
     if (this.tutorialRequested || !this.tutorial.isComplete) this.showTutorial()
-    this.monitorResize(() => this.buildGame(false))
+    this.monitorResize(() => this.rebuildAfterResize())
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.disposeTileViews())
   }
 
@@ -52,6 +54,7 @@ export class GameScene extends BaseScene {
     this.moveTimer?.remove(false)
     this.moveTimer = undefined
     this.phase = 'playing'
+    this.overlayMode = undefined
     this.session.restart()
     this.fusionStreak.reset()
     this.progress.recordGameStart()
@@ -71,6 +74,14 @@ export class GameScene extends BaseScene {
     this.renderTiles(this.layout, animateTiles)
     createNeonButton(this, width / 2 - 170, height - 116, { label: 'RESTART', width: 250, accent: COLORS.cyan, onClick: () => { this.audio.play('button'); this.startNewGame() } })
     createNeonButton(this, width / 2 + 170, height - 116, { label: 'MENU', width: 250, accent: COLORS.ultraviolet, onClick: () => { this.audio.play('button'); this.scene.start('MenuScene') } })
+  }
+
+  private rebuildAfterResize(): void {
+    const overlayMode = this.overlayMode
+    this.buildGame(false)
+    if (overlayMode === 'tutorial') this.showTutorial()
+    else if (overlayMode === 'pause') this.showPauseOverlay()
+    else if (overlayMode === 'game-over') this.showGameOver(false)
   }
 
   private createHud(width: number): void {
@@ -211,6 +222,11 @@ export class GameScene extends BaseScene {
   private pause(): void {
     if (this.phase !== 'playing') return
     this.phase = 'paused'
+    this.overlayMode = 'pause'
+    this.showPauseOverlay()
+  }
+
+  private showPauseOverlay(): void {
     const { width, height } = this.scale
     const dimmer = this.add.rectangle(0, 0, width, height, 0x030712, 0.74).setOrigin(0).setInteractive()
     const panel = this.add.graphics().fillStyle(COLORS.ink, 1).fillRoundedRect(width / 2 - 240, height / 2 - 160, 480, 320, 30).lineStyle(2, COLORS.ultraviolet, 0.7).strokeRoundedRect(width / 2 - 240, height / 2 - 160, 480, 320, 30)
@@ -218,12 +234,13 @@ export class GameScene extends BaseScene {
     const subtitle = this.addLabel(width / 2, height / 2 - 16, 'Your board is safe.', 19, '#BFD0E9').setOrigin(0.5)
     const sound = this.addLabel(width / 2, height / 2 + 26, this.audio.settings.soundEnabled ? 'SOUND: ON' : 'SOUND: OFF', 16, '#C7FF6B', { letterSpacing: 2 }).setOrigin(0.5).setInteractive({ useHandCursor: true })
     sound.on('pointerdown', () => { this.audio.toggleSound(); sound.setText(this.audio.settings.soundEnabled ? 'SOUND: ON' : 'SOUND: OFF') })
-    const resume = createNeonButton(this, width / 2, height / 2 + 92, { label: 'RESUME', width: 230, accent: COLORS.cyan, onClick: () => { this.audio.play('button'); this.overlay?.destroy(true); this.overlay = undefined; this.phase = 'playing' } })
+    const resume = createNeonButton(this, width / 2, height / 2 + 92, { label: 'RESUME', width: 230, accent: COLORS.cyan, onClick: () => { this.audio.play('button'); this.overlay?.destroy(true); this.overlay = undefined; this.overlayMode = undefined; this.phase = 'playing' } })
     this.overlay = this.add.container(0, 0, [dimmer, panel, title, subtitle, sound, resume]).setDepth(30)
   }
 
-  private showGameOver(): void {
+  private showGameOver(playAudio = true): void {
     this.phase = 'game-over'
+    this.overlayMode = 'game-over'
     const { width, height } = this.scale
     const dimmer = this.add.rectangle(0, 0, width, height, 0x030712, 0.8).setOrigin(0).setInteractive()
     const panel = this.add.graphics().fillStyle(COLORS.ink, 1).fillRoundedRect(width / 2 - 260, height / 2 - 230, 520, 460, 34).lineStyle(2, COLORS.cyan, 0.65).strokeRoundedRect(width / 2 - 260, height / 2 - 230, 520, 460, 34)
@@ -235,12 +252,13 @@ export class GameScene extends BaseScene {
     const personalBest = this.newPersonalBest ? this.addLabel(width / 2, height / 2 + 31, 'NEW PERSONAL BEST', 16, '#C7FF6B', { fontStyle: 'bold', letterSpacing: 2 }).setOrigin(0.5) : undefined
     const again = createNeonButton(this, width / 2, height / 2 + 88, { label: 'PLAY AGAIN', width: 290, accent: COLORS.cyan, onClick: () => { this.audio.play('button'); this.startNewGame() } })
     const menu = createNeonButton(this, width / 2, height / 2 + 180, { label: 'MAIN MENU', width: 290, accent: COLORS.ultraviolet, onClick: () => { this.audio.play('button'); this.scene.start('MenuScene') } })
-    this.audio.play('game-over')
+    if (playAudio) this.audio.play('game-over')
     this.overlay = this.add.container(0, 0, [dimmer, panel, title, score, best, detail, ...(personalBest ? [personalBest] : []), again, menu]).setDepth(30)
   }
 
   private showTutorial(): void {
     this.phase = 'paused'
+    this.overlayMode = 'tutorial'
     const pages = [
       ['WELCOME TO NUMBER FUSION', 'Swipe the board, or use arrow keys\nto move every tile together.'],
       ['MAKE A MATCH', 'Equal numbers merge together.\n2 + 2 becomes 4.'],
@@ -260,7 +278,7 @@ export class GameScene extends BaseScene {
       if (index === pages.length) { finish(); return }
       title.setText(pages[index][0]); body.setText(pages[index][1]); next.list[2] instanceof Phaser.GameObjects.Text && next.list[2].setText(index === pages.length - 1 ? 'START' : 'NEXT')
     } })
-    const finish = () => { this.tutorial.complete(); this.tutorialRequested = false; overlay.destroy(true); this.phase = 'playing' }
+    const finish = () => { this.tutorial.complete(); this.tutorialRequested = false; overlay.destroy(true); this.overlayMode = undefined; this.phase = 'playing' }
     skip.on('pointerdown', finish)
     const overlay = this.add.container(0, 0, [dimmer, card, badge, title, body, skip, next]).setDepth(40)
   }

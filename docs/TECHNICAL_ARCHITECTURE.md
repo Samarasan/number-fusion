@@ -48,3 +48,7 @@ The Milestone 5 test suite covers persisted progression, tutorial completion, an
 `FusionStreakSystem` is a session-scoped pure state machine. `GameScene` passes it the number of merge events from every valid resolved turn; it emits deterministic streak-reset and milestone data for the HUD and celebration banner. It has no score, board, Phaser, or persistence dependency, so the ordinary core-gameplay rules remain independent.
 
 The portrait scene retains Phaser FIT scaling while using tighter board margins, larger game controls, digit-aware tile labels, and reduced-motion-aware presentation effects. This keeps controls and numbers readable at compact mobile dimensions without creating a separate mobile rules path.
+
+## Release-quality safeguards
+
+`ScoreSystem` now treats storage as optional for both reads and writes, matching the other persistence services. Overlay mode is retained across Phaser resize rebuilds, so tutorial, pause, and game-over presentation is recreated instead of leaving the scene input-locked without a visible overlay. The pure systems have deterministic endurance coverage that asserts board capacity, unique occupancy, and non-decreasing score across 500 simulated turns.

@@ -13,7 +13,8 @@ export class ScoreSystem {
 
   public constructor(storage: ScoreStorage | undefined = typeof localStorage === 'undefined' ? undefined : localStorage) {
     this.storage = storage
-    const stored = storage?.getItem(BEST_SCORE_KEY)
+    let stored: string | null | undefined
+    try { stored = storage?.getItem(BEST_SCORE_KEY) } catch { stored = undefined }
     const parsed = stored === null || stored === undefined ? 0 : Number.parseInt(stored, 10)
     this.bestScore = Number.isFinite(parsed) && parsed > 0 ? parsed : 0
   }
@@ -22,7 +23,7 @@ export class ScoreSystem {
     this.score += points
     if (this.score > this.bestScore) {
       this.bestScore = this.score
-      this.storage?.setItem(BEST_SCORE_KEY, String(this.bestScore))
+      try { this.storage?.setItem(BEST_SCORE_KEY, String(this.bestScore)) } catch { /* Persistence is optional. */ }
     }
   }
 
