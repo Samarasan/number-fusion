@@ -52,3 +52,7 @@ The portrait scene retains Phaser FIT scaling while using tighter board margins,
 ## Release-quality safeguards
 
 `ScoreSystem` now treats storage as optional for both reads and writes, matching the other persistence services. Overlay mode is retained across Phaser resize rebuilds, so tutorial, pause, and game-over presentation is recreated instead of leaving the scene input-locked without a visible overlay. The pure systems have deterministic endurance coverage that asserts board capacity, unique occupancy, and non-decreasing score across 500 simulated turns.
+
+## Static delivery
+
+The production artifact is Vite's `dist/` output and contains a root-relative `/assets/` JavaScript/CSS entrypoint. `netlify.toml` builds with Node 24 and publishes `dist/`; no backend, client secret, API credential, router fallback, or runtime server configuration is required.

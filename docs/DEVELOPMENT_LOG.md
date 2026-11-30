@@ -64,8 +64,6 @@
 - Browser-verified gameplay at 320 × 568, 360 × 800, 390 × 844, and 430 × 932; confirmed live streak feedback, keyboard and swipe input, visible/readable controls, and no console warnings or errors.
 - Re-ran the full test suite (19 tests) and production build successfully.
 
-## Next milestone
-
 ## Milestone 7 — Release candidate quality assurance
 
 **Date:** 2026-11-30
@@ -76,6 +74,16 @@
 - Audited production dependencies and bundle output: Phaser is the only runtime dependency; production JavaScript is approximately 1.3 MB / 365 kB gzip. The Vite chunk warning is documented rather than suppressed because code splitting is not justified for the current single-scene game.
 - Browser-tested desktop keyboard/mouse input, pause/resume, menu return, tutorial, persistence, swipe play, resize states, all requested mobile viewports, an actual game-over/results screen and Play Again reset, and 180-input animated endurance sequence with no console warnings or errors.
 - Added external-playtest build instructions, a release checklist, and a known-issues record.
+
+## Milestone 8 — Production web deployment and external playtesting
+
+**Date:** 2026-11-30
+
+- Verified the repository is clean and audited the configured GitHub remote. Local `main` remains ahead of `origin/main`; no push or hosted deployment was attempted without authentication.
+- Re-ran 21 unit tests and produced a static production build. `dist/` contains root-host-compatible `/assets/` references and no development-tooling strings.
+- Added Netlify static-host configuration, exact Netlify/Vercel deployment instructions, external feedback template, and a privacy-conscious optional analytics event plan.
+- Verified the actual production preview in fresh and returning browser sessions at a mobile viewport: tutorial appearance/completion persistence, audio preference persistence, game load, and clean console output.
+- No public URL is available yet because authenticated hosting/deployment access was not configured in this environment.
 
 ## Next milestone
 
