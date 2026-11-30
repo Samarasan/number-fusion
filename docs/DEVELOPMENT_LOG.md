@@ -30,6 +30,7 @@
 - Added reusable Phaser tile views with distinct value palettes, spawn animation, layout updates, and destruction.
 - Replaced the gameplay shell with a responsive board, HUD, pause overlay, restart flow, and menu return.
 - Added Vitest unit coverage for board creation, empty detection, initial spawning, valid tile values, unique positions, and full-board safety.
+- Re-verified after implementation: `npm test` passed 4/4 tests, `npm run build` passed, and browser checks confirmed 16 cells, two initial tiles, restart replacement, a 390 × 844 mobile layout, and no console errors.
 
 ## Next milestone
 

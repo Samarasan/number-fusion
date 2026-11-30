@@ -23,4 +23,8 @@ Number Fusion is a Vite + TypeScript application using Phaser 4. The canvas uses
 
 `Tile` is a Phaser display object for a `BoardTile` model and owns only visual concerns: palette, layout, spawn animation, value display, and destruction. GameScene rebuilds tile views from the board model during resizing, preventing duplicate rendered tiles.
 
+## Milestone 3 verification
+
+The pure model is covered by Vitest for the 16-cell board, empty-cell detection, initial spawning, unique positions, valid values, and full-board safety. Browser verification confirms that the Phaser scene renders one 4 × 4 board with two initial tile views; restart replaces those views with exactly two newly generated tiles. The portrait board was also checked at a 390 × 844 viewport with no overflow or console errors.
+
 Gameplay systems will be added independently in later milestones. Scenes will request state and render it; they will not own merge rules or persistence.
