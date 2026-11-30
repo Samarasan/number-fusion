@@ -31,8 +31,8 @@ export class MenuScene extends BaseScene {
     createNeonButton(this, width / 2, height * 0.62, { label: 'PLAY', width: 330, accent: COLORS.cyan, onClick: () => this.scene.start('GameScene') })
     const howToPlay = this.addLabel(width / 2 - 150, height * 0.72, 'HOW TO PLAY', 17, '#FFFFFF', { letterSpacing: 2 }).setOrigin(0.5).setInteractive({ useHandCursor: true })
     const settings = this.addLabel(width / 2 + 150, height * 0.72, 'SETTINGS', 17, '#FFFFFF', { letterSpacing: 2 }).setOrigin(0.5).setInteractive({ useHandCursor: true })
-    howToPlay.on('pointerdown', () => this.showOverlay('HOW TO PLAY', 'Your number-fusion journey begins\nwhen the board arrives in the next milestone.'))
-    settings.on('pointerdown', () => this.showOverlay('SETTINGS', 'Sound controls and saved preferences\nwill be available in a future milestone.'))
+    howToPlay.on('pointerdown', () => this.scene.start('GameScene', { tutorial: true }))
+    settings.on('pointerdown', () => this.showOverlay('SETTINGS', 'Sound preferences are available\nfrom the in-game pause panel.'))
     this.addLabel(width / 2, height - 84, 'v0.0.0  •  MADE FOR PLAY', 13, '#6F83A7', { letterSpacing: 2 }).setOrigin(0.5)
   }
 

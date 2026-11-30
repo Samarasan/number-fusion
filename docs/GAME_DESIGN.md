@@ -28,3 +28,13 @@ The game cycles through Playing, Animating, Paused, and Game Over. Input is igno
 ## End condition
 
 The game ends only when the board is full and no horizontal or vertical neighbouring pair has the same value. The result screen offers Play Again and Main Menu actions.
+
+## Signature feature exploration
+
+| Concept | Player value | Complexity | Recommendation |
+| --- | --- | --- | --- |
+| **Fusion Streak** — consecutive merges within a short number of turns add a cosmetic multiplier trail. | Makes planning feel rewarding without changing move rules. | Medium | **Recommended for a future milestone**: distinct but low-risk. |
+| **Daily Pattern** — one shared fixed opening board each day. | Encourages return play and friendly comparison. | Medium-high | Requires date/platform considerations. |
+| **Pulse Tile** — a rare tile that awards a visual bonus when merged. | Adds surprise. | High | Risks changing the core rules too early. |
+
+No signature feature is implemented in Milestone 5; the existing core rules are unchanged.

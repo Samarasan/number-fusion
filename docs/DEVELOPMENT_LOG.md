@@ -43,6 +43,17 @@
 - Added 9 deterministic gameplay/score tests; the complete Vitest suite passes 13/13 tests.
 - Browser-verified keyboard movement, swipe movement, scoring, pause/resume, restart with retained best score, mobile presentation, and a clean console.
 
+## Milestone 5 — Game progression and player experience
+
+**Date:** 2026-11-30
+
+- Added dismissible first-time tutorial pages and repeat access from How to Play.
+- Added persisted player progression: games played, total merges, highest tile, and best score; current-session high score is tracked in memory.
+- Added browser-synthesised original audio feedback with persisted sound/music preferences.
+- Enhanced game feedback, pause controls, and game-over results with personal-best and player statistics.
+- Verified live at a 320 px mobile viewport: tutorial progression and dismissal, post-reload tutorial persistence, a 16-cell board with two initial tiles, keyboard movement, restart, pause sound toggle, and no browser console warnings or errors.
+- Re-ran the complete test suite (15 tests) and the production build successfully.
+
 ## Next milestone
 
-Milestone 5 will expand score, progression, and difficulty systems.
+Milestone 6 has not yet been started.

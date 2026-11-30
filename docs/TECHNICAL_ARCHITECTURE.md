@@ -36,3 +36,9 @@ Future systems will remain independent from scene rendering. Scenes request stat
 `GameStateSystem` coordinates a pure turn: it resolves movement, rejects invalid moves, applies a successful board result, awards score, adds exactly one tile, and evaluates game-over. `GameScene` consumes the resulting turn to animate existing `Tile` views and creates only the new spawned view after movement completes.
 
 The scene uses the phases `playing`, `animating`, `paused`, and `game-over`; input is accepted only while playing. Keyboard and swipe listeners are removed on scene shutdown.
+
+## Player experience services
+
+`PlayerProgressSystem`, `TutorialSystem`, and `AudioManager` each have a small browser-storage boundary and can be unit-tested with injected storage. Audio feedback is synthesised with Web Audio on demand, avoiding external asset loading and licensing dependencies. Tutorial and results overlays remain presentation-owned by `GameScene`; their persisted completion and progress state remain in the systems layer.
+
+The Milestone 5 test suite covers persisted progression, tutorial completion, and persisted audio preferences alongside the existing board and core-gameplay suite. Live browser checks validated the tutorial flow and persisted dismissal, sound toggle, keyboard movement, restart, responsive mobile board, and clean console output.
