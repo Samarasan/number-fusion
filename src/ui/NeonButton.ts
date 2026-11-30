@@ -5,7 +5,7 @@ export type NeonButtonOptions = { label: string; width: number; accent?: number;
 
 /** A compact reusable button with pointer feedback and no scene-level state. */
 export function createNeonButton(scene: Phaser.Scene, x: number, y: number, options: NeonButtonOptions): Phaser.GameObjects.Container {
-  const height = 94
+  const height = 104
   const accent = options.accent ?? COLORS.cyan
   const container = scene.add.container(x, y).setSize(options.width, height)
   const glow = scene.add.graphics()

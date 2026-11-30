@@ -54,6 +54,16 @@
 - Verified live at a 320 px mobile viewport: tutorial progression and dismissal, post-reload tutorial persistence, a 16-cell board with two initial tiles, keyboard movement, restart, pause sound toggle, and no browser console warnings or errors.
 - Re-ran the complete test suite (15 tests) and the production build successfully.
 
+## Milestone 6 — Fusion Streak and mobile game polish
+
+**Date:** 2026-11-30
+
+- Reviewed the Signature Feature Exploration and selected its previously recommended Fusion Streak proposal: a distinctive, low-complexity cosmetic reward that does not introduce a service, rare tile, or core-rule exception.
+- Added pure `FusionStreakSystem` state tracking for consecutive merge turns, deterministic milestones at 3/5/8, valid-non-merge reset, and restart reset. Streaks have no score multiplier or other game-balance effect.
+- Added an in-game streak counter and milestone celebration banner, plus compact-screen board sizing, larger touch targets, digit-aware tile text, and reduced-motion-aware presentation.
+- Browser-verified gameplay at 320 × 568, 360 × 800, 390 × 844, and 430 × 932; confirmed live streak feedback, keyboard and swipe input, visible/readable controls, and no console warnings or errors.
+- Re-ran the full test suite (19 tests) and production build successfully.
+
 ## Next milestone
 
-Milestone 6 has not yet been started.
+Milestone 7 has not yet been started.

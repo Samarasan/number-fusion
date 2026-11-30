@@ -42,3 +42,9 @@ The scene uses the phases `playing`, `animating`, `paused`, and `game-over`; inp
 `PlayerProgressSystem`, `TutorialSystem`, and `AudioManager` each have a small browser-storage boundary and can be unit-tested with injected storage. Audio feedback is synthesised with Web Audio on demand, avoiding external asset loading and licensing dependencies. Tutorial and results overlays remain presentation-owned by `GameScene`; their persisted completion and progress state remain in the systems layer.
 
 The Milestone 5 test suite covers persisted progression, tutorial completion, and persisted audio preferences alongside the existing board and core-gameplay suite. Live browser checks validated the tutorial flow and persisted dismissal, sound toggle, keyboard movement, restart, responsive mobile board, and clean console output.
+
+## Fusion Streak and responsive presentation
+
+`FusionStreakSystem` is a session-scoped pure state machine. `GameScene` passes it the number of merge events from every valid resolved turn; it emits deterministic streak-reset and milestone data for the HUD and celebration banner. It has no score, board, Phaser, or persistence dependency, so the ordinary core-gameplay rules remain independent.
+
+The portrait scene retains Phaser FIT scaling while using tighter board margins, larger game controls, digit-aware tile labels, and reduced-motion-aware presentation effects. This keeps controls and numbers readable at compact mobile dimensions without creating a separate mobile rules path.

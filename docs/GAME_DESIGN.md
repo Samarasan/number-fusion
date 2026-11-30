@@ -38,3 +38,19 @@ The game ends only when the board is full and no horizontal or vertical neighbou
 | **Pulse Tile** — a rare tile that awards a visual bonus when merged. | Adds surprise. | High | Risks changing the core rules too early. |
 
 No signature feature is implemented in Milestone 5; the existing core rules are unchanged.
+
+## Fusion Streak — Milestone 6 implementation proposal
+
+Fusion Streak was selected over Daily Pattern and Pulse Tile because it rewards the player for noticing and creating existing merge opportunities without requiring a service, a changing opening board, a rare tile type, or a rules exception. It is the lowest-risk way to give the game a recognisable moment-to-moment identity while preserving the familiar clarity of the 4 × 4 puzzle.
+
+- A **merge turn** is a valid board move containing one or more normal equal-value merges. It increases the streak by exactly one, regardless of how many pairs merge in that turn.
+- A valid move containing no merge resets the streak to zero. Invalid moves do not change it, because they do not advance the game state.
+- Fixed milestones are **3, 5, and 8** consecutive merge turns. Reaching a milestone emits a one-time event for that turn; continuing beyond it does not repeatedly emit the same milestone.
+- The streak is presentation-only: it grants **no points, multipliers, tile spawns, movement advantages, or rule changes**. Ordinary merge values remain the sole scoring rule.
+- The HUD shows the current streak only once it is active. A milestone produces a brief, dismissible-free celebration banner and a small counter pulse; the board remains locked only for its existing move animation.
+- `FusionStreakSystem` receives only whether a resolved valid turn contained a merge and exposes a deterministic event `{ streak, previousStreak, reset, milestone? }`. It owns no Phaser objects or timing, so state transitions can be unit tested directly.
+- Restarting starts a fresh streak at zero. A new session does not persist a streak, preventing stale or unfair carryover.
+
+### Delivered behaviour
+
+Milestone 6 implements this proposal exactly. The HUD exposes `FUSION STREAK ×n` after a merge turn; a valid non-merge turn clears it. Milestone celebrations are visual-only. Existing score, merge, movement, spawn, and game-over rules remain unchanged.

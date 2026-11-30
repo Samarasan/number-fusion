@@ -5,6 +5,7 @@ import { GameStateSystem } from '../systems/GameStateSystem'
 import { PlayerProgressSystem } from '../systems/PlayerProgressSystem'
 import { TutorialSystem } from '../systems/TutorialSystem'
 import { AudioManager } from '../systems/AudioManager'
+import { FusionStreakSystem, type FusionStreakEvent } from '../systems/FusionStreakSystem'
 import { createNeonButton } from '../../ui/NeonButton'
 import { BaseScene, COLORS } from './BaseScene'
 
@@ -18,16 +19,22 @@ export class GameScene extends BaseScene {
   private readonly progress = new PlayerProgressSystem()
   private readonly tutorial = new TutorialSystem()
   private readonly audio = new AudioManager()
+  private readonly fusionStreak = new FusionStreakSystem()
   private readonly tileViews = new Map<string, Tile>()
   private phase: GamePhase = 'playing'
   private layout?: BoardLayout
   private scoreText?: Phaser.GameObjects.Text
   private bestText?: Phaser.GameObjects.Text
+  private streakText?: Phaser.GameObjects.Text
   private overlay?: Phaser.GameObjects.Container
   private swipeStart?: Phaser.Math.Vector2
   private moveTimer?: Phaser.Time.TimerEvent
   private tutorialRequested = false
   private newPersonalBest = false
+
+  private get prefersReducedMotion(): boolean {
+    return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+  }
 
   public constructor() { super('GameScene') }
 
@@ -46,6 +53,7 @@ export class GameScene extends BaseScene {
     this.moveTimer = undefined
     this.phase = 'playing'
     this.session.restart()
+    this.fusionStreak.reset()
     this.progress.recordGameStart()
     this.newPersonalBest = false
     this.buildGame(true)
@@ -61,8 +69,8 @@ export class GameScene extends BaseScene {
     this.createHud(width)
     this.drawBoard(this.layout)
     this.renderTiles(this.layout, animateTiles)
-    createNeonButton(this, width / 2 - 170, height - 118, { label: 'RESTART', width: 250, accent: COLORS.cyan, onClick: () => { this.audio.play('button'); this.startNewGame() } })
-    createNeonButton(this, width / 2 + 170, height - 118, { label: 'MENU', width: 250, accent: COLORS.ultraviolet, onClick: () => { this.audio.play('button'); this.scene.start('MenuScene') } })
+    createNeonButton(this, width / 2 - 170, height - 116, { label: 'RESTART', width: 250, accent: COLORS.cyan, onClick: () => { this.audio.play('button'); this.startNewGame() } })
+    createNeonButton(this, width / 2 + 170, height - 116, { label: 'MENU', width: 250, accent: COLORS.ultraviolet, onClick: () => { this.audio.play('button'); this.scene.start('MenuScene') } })
   }
 
   private createHud(width: number): void {
@@ -70,7 +78,8 @@ export class GameScene extends BaseScene {
     this.addLabel(49, 86, 'BOARD ONLINE', 13, '#37D7E7', { letterSpacing: 3 })
     this.scoreText = this.createScoreCard(width - 257, 49, 'SCORE', this.session.score.score)
     this.bestText = this.createScoreCard(width - 128, 49, 'BEST', this.session.score.bestScore)
-    createNeonButton(this, width - 91, 177, { label: 'PAUSE', width: 132, accent: COLORS.ultraviolet, onClick: () => { this.audio.play('button'); this.pause() } }).setScale(0.72)
+    this.streakText = this.addLabel(48, 132, '', 17, '#C7FF6B', { fontStyle: 'bold', letterSpacing: 2 }).setVisible(false)
+    createNeonButton(this, width - 91, 176, { label: 'PAUSE', width: 132, accent: COLORS.ultraviolet, onClick: () => { this.audio.play('button'); this.pause() } }).setScale(0.78)
   }
 
   private createScoreCard(x: number, y: number, heading: string, value: number): Phaser.GameObjects.Text {
@@ -81,10 +90,10 @@ export class GameScene extends BaseScene {
   }
 
   private getBoardLayout(width: number, height: number): BoardLayout {
-    const size = Math.min(width - 72, height * 0.5)
+    const size = Math.min(width - 52, height * 0.51)
     const gap = Math.max(11, Math.round(size * 0.022))
     const padding = Math.max(15, Math.round(size * 0.035))
-    return { left: (width - size) / 2, top: 295, size, gap, cellSize: (size - padding * 2 - gap * 3) / this.session.grid.size }
+    return { left: (width - size) / 2, top: Math.max(282, Math.min(302, height * 0.23)), size, gap, cellSize: (size - padding * 2 - gap * 3) / this.session.grid.size }
   }
 
   private drawBoard(layout: BoardLayout): void {
@@ -105,7 +114,7 @@ export class GameScene extends BaseScene {
   }
 
   private createTileView(tile: BoardTile, layout: BoardLayout, animate: boolean): void {
-    this.tileViews.set(tile.id, new Tile(this, tile, this.tileLayout(tile, layout), animate))
+    this.tileViews.set(tile.id, new Tile(this, tile, this.tileLayout(tile, layout), animate && !this.prefersReducedMotion, this.prefersReducedMotion))
   }
 
   private tileLayout(position: GridPosition, layout = this.layout): TileLayout {
@@ -152,6 +161,8 @@ export class GameScene extends BaseScene {
     if (this.phase !== 'playing' || !this.layout) return
     const turn = this.session.move(direction)
     if (!turn.move.moved) { this.cameras.main.shake(35, 0.001); return }
+    const streakEvent = this.fusionStreak.recordValidMove(turn.move.merges.length)
+    this.updateStreak(streakEvent)
     this.phase = 'animating'
     this.audio.play('move')
     for (const merge of turn.move.merges) this.progress.recordMerge(merge.value)
@@ -161,8 +172,9 @@ export class GameScene extends BaseScene {
   }
 
   private animateMove(result: MoveResult, spawned: BoardTile | undefined, gameOver: boolean): void {
-    for (const motion of result.motions) this.tileViews.get(motion.id)?.animateTo(this.tileLayout(motion.to), MOVE_DURATION)
-    this.moveTimer = this.time.delayedCall(MOVE_DURATION, () => {
+    const duration = this.prefersReducedMotion ? 0 : MOVE_DURATION
+    for (const motion of result.motions) this.tileViews.get(motion.id)?.animateTo(this.tileLayout(motion.to), duration)
+    this.moveTimer = this.time.delayedCall(duration, () => {
       for (const merge of result.merges) {
         const survivor = this.session.grid.getTiles().find((tile) => tile.id === merge.survivingTileId)
         const view = this.tileViews.get(merge.survivingTileId)
@@ -181,7 +193,19 @@ export class GameScene extends BaseScene {
   private updateScore(): void {
     this.scoreText?.setText(String(this.session.score.score))
     this.bestText?.setText(String(this.session.score.bestScore))
-    for (const text of [this.scoreText, this.bestText]) if (text) this.tweens.add({ targets: text, scale: 1.18, duration: 100, yoyo: true, ease: 'Sine.easeOut' })
+    if (!this.prefersReducedMotion) for (const text of [this.scoreText, this.bestText]) if (text) this.tweens.add({ targets: text, scale: 1.18, duration: 100, yoyo: true, ease: 'Sine.easeOut' })
+  }
+
+  private updateStreak(event: FusionStreakEvent): void {
+    if (!this.streakText) return
+    this.streakText.setVisible(event.streak > 0).setText(event.streak > 0 ? `FUSION STREAK  ×${event.streak}` : '')
+    if (event.streak > 0 && !this.prefersReducedMotion) this.tweens.add({ targets: this.streakText, scale: 1.13, duration: 100, yoyo: true, ease: 'Back.Out' })
+    if (!event.milestone) return
+    const { width } = this.scale
+    const banner = this.addLabel(width / 2, 258, `FUSION STREAK ×${event.milestone}`, 24, '#C7FF6B', { fontStyle: 'bold', letterSpacing: 3 }).setOrigin(0.5).setDepth(12)
+    if (this.prefersReducedMotion) { this.time.delayedCall(800, () => banner.destroy()); return }
+    banner.setScale(0.72).setAlpha(0)
+    this.tweens.add({ targets: banner, scale: 1, alpha: 1, duration: 180, ease: 'Back.Out', yoyo: true, hold: 700, onComplete: () => banner.destroy() })
   }
 
   private pause(): void {
