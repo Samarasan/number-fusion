@@ -8,7 +8,7 @@
 - Created the project at `/Users/sam/projects/number-fusion` using Vite's vanilla TypeScript template.
 - Installed Phaser and Playwright alongside the Vite/TypeScript toolchain.
 - Verified the production build with `npm run build`.
-- Started the Vite development server and confirmed its startup output at `http://127.0.0.1:5173/`.
+- Started the Vite development server and confirmed it returns `HTTP 200` at `http://127.0.0.1:5173/`.
 - Initialised the repository on the `main` branch.
 
 ## Next milestone
