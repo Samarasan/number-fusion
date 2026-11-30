@@ -11,10 +11,16 @@ Number Fusion is a Vite + TypeScript application using Phaser 4. The canvas uses
 - **BootScene** performs browser-facing initialization and immediately enters preload.
 - **PreloadScene** owns startup branding and the loading transition. Asset work belongs here as assets are introduced.
 - **MenuScene** owns menu presentation, menu overlays, and menu input only.
-- **GameScene** is a visual shell; it contains no board, tile, score, merge, or progression logic.
+- **GameScene** composes the HUD and renders a `GridSystem` board. It does not own movement or merge rules.
 
 ## Presentation layer
 
 `BaseScene` centralises the branded backdrop, resize-listener lifecycle, and text helper. `NeonButton` is a reusable interactive control with local pointer feedback. These avoid duplicating visual concerns across scenes.
+
+## Board model and rendering
+
+`GridSystem` is a pure TypeScript state model for a square board. It knows board dimensions, cell occupancy, empty cells, and future-safe tile add/remove operations. `spawnInitialTiles` is a separately testable utility that selects unique empty cells and adds the initial two tiles using an injectable random source.
+
+`Tile` is a Phaser display object for a `BoardTile` model and owns only visual concerns: palette, layout, spawn animation, value display, and destruction. GameScene rebuilds tile views from the board model during resizing, preventing duplicate rendered tiles.
 
 Gameplay systems will be added independently in later milestones. Scenes will request state and render it; they will not own merge rules or persistence.

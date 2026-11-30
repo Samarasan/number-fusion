@@ -21,6 +21,16 @@
 - Created the polished Number Fusion menu, including Play, best-score presentation, how-to-play, and settings overlays.
 - Added a gameplay presentation shell only; it intentionally contains no grid, tiles, merge logic, or scoring system.
 
+## Milestone 3 — 4 × 4 grid and tile generation
+
+**Date:** 2026-11-30
+
+- Added a pure `GridSystem` with a 4 × 4 cell model, empty-cell queries, and future-facing add/remove operations.
+- Added testable initial tile generation: two unique tiles, predominantly value 2, with a configurable value-4 probability.
+- Added reusable Phaser tile views with distinct value palettes, spawn animation, layout updates, and destruction.
+- Replaced the gameplay shell with a responsive board, HUD, pause overlay, restart flow, and menu return.
+- Added Vitest unit coverage for board creation, empty detection, initial spawning, valid tile values, unique positions, and full-board safety.
+
 ## Next milestone
 
-Milestone 3 will add the first non-interactive 4 × 4 board structure. Merge mechanics remain reserved for Milestone 4.
+Milestone 4 will add movement and merge mechanics.
