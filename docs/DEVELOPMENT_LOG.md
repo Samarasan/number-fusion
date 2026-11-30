@@ -32,6 +32,17 @@
 - Added Vitest unit coverage for board creation, empty detection, initial spawning, valid tile values, unique positions, and full-board safety.
 - Re-verified after implementation: `npm test` passed 4/4 tests, `npm run build` passed, and browser checks confirmed 16 cells, two initial tiles, restart replacement, a 390 × 844 mobile layout, and no console errors.
 
+## Milestone 4 — Core gameplay and merge mechanics
+
+**Date:** 2026-11-30
+
+- Added pure movement, merge, score, and game-session systems, independent of Phaser rendering.
+- Added four-direction keyboard (arrow/WASD) and board-scoped swipe input with an animation lock.
+- Implemented valid-turn spawning, scoring, local best-score persistence, pause, restart, and game-over detection.
+- Added tile slide, merge-pop, spawn, and score-feedback animations.
+- Added 9 deterministic gameplay/score tests; the complete Vitest suite passes 13/13 tests.
+- Browser-verified keyboard movement, swipe movement, scoring, pause/resume, restart with retained best score, mobile presentation, and a clean console.
+
 ## Next milestone
 
-Milestone 4 will add movement and merge mechanics.
+Milestone 5 will expand score, progression, and difficulty systems.

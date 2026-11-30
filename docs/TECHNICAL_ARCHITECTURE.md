@@ -27,4 +27,12 @@ Number Fusion is a Vite + TypeScript application using Phaser 4. The canvas uses
 
 The pure model is covered by Vitest for the 16-cell board, empty-cell detection, initial spawning, unique positions, valid values, and full-board safety. Browser verification confirms that the Phaser scene renders one 4 × 4 board with two initial tile views; restart replaces those views with exactly two newly generated tiles. The portrait board was also checked at a 390 × 844 viewport with no overflow or console errors.
 
-Gameplay systems will be added independently in later milestones. Scenes will request state and render it; they will not own merge rules or persistence.
+Future systems will remain independent from scene rendering. Scenes request state and render it; they do not own merge rules or persistence.
+
+## Gameplay systems
+
+`MovementSystem` resolves directional slides for a board snapshot and produces immutable tile results, motion records, merge records, and a score delta. `MergeSystem` owns equal-value merge validation and construction of the resulting tile. `ScoreSystem` owns current/best score state behind a small storage interface; browser local storage is used at runtime.
+
+`GameStateSystem` coordinates a pure turn: it resolves movement, rejects invalid moves, applies a successful board result, awards score, adds exactly one tile, and evaluates game-over. `GameScene` consumes the resulting turn to animate existing `Tile` views and creates only the new spawned view after movement completes.
+
+The scene uses the phases `playing`, `animating`, `paused`, and `game-over`; input is accepted only while playing. Keyboard and swipe listeners are removed on scene shutdown.

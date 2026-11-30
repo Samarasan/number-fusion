@@ -47,6 +47,11 @@ export class GridSystem {
 
   public clear(): void { this.tilesByCell.clear() }
 
+  public replaceTiles(tiles: readonly BoardTile[]): void {
+    this.clear()
+    for (const tile of tiles) this.addTile(tile)
+  }
+
   private toKey(position: GridPosition): string { return `${position.row}:${position.column}` }
   private assertInBounds(position: GridPosition): void {
     if (position.row < 0 || position.row >= this.size || position.column < 0 || position.column >= this.size) {

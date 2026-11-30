@@ -11,6 +11,7 @@ export interface TileLayout {
 /** Phaser view for one immutable board identity; board state remains in GridSystem. */
 export class Tile {
   public readonly id: string
+  private readonly scene: Phaser.Scene
   private readonly container: Phaser.GameObjects.Container
   private readonly face: Phaser.GameObjects.Graphics
   private readonly label: Phaser.GameObjects.Text
@@ -18,6 +19,7 @@ export class Tile {
   private value: number
 
   public constructor(scene: Phaser.Scene, model: BoardTile, layout: TileLayout, animate = true) {
+    this.scene = scene
     this.id = model.id
     this.value = model.value
     this.layout = layout
@@ -34,6 +36,13 @@ export class Tile {
 
   public setLayout(layout: TileLayout): void { this.layout = layout; this.container.setPosition(layout.x, layout.y); this.redraw() }
   public setValue(value: number): void { this.value = value; this.label.setText(String(value)); this.redraw() }
+  public animateTo(layout: TileLayout, duration: number): void {
+    this.layout = layout
+    this.scene.tweens.add({ targets: this.container, x: layout.x, y: layout.y, duration, ease: 'Cubic.easeOut' })
+  }
+  public celebrateMerge(): void {
+    this.scene.tweens.add({ targets: this.container, scale: 1.13, duration: 90, yoyo: true, ease: 'Back.Out' })
+  }
   public destroy(): void { this.container.destroy(true) }
 
   private redraw(): void {
